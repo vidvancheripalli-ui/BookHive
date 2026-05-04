@@ -1,0 +1,7 @@
+com\bookhive\controller\AuthServlet.class
+com\bookhive\controller\BookServlet.class
+com\bookhive\dao\BookDAO.class
+com\bookhive\model\User.class
+com\bookhive\dao\UserDAO.class
+com\bookhive\model\Book.class
+com\bookhive\util\DBConnection.class

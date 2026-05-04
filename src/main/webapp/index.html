@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Direct Used Book Marketplace</title>
+    <meta name="description" content="Buy and sell used books directly without middlemen.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="glass">
+        <a href="index.html" class="nav-brand">BookHive</a>
+        <div class="nav-links" id="nav-links">
+            <!-- Populated by JS -->
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <h1>Find Your Next Great Read</h1>
+            <p>Connect directly with sellers. No hidden fees. No middlemen. Just books.</p>
+            
+            <div class="search-container glass">
+                <input type="text" id="searchInput" placeholder="Search by title, author, or keyword...">
+                <button class="btn btn-primary" onclick="searchBooks()">Search</button>
+            </div>
+        </section>
+
+        <section id="books-section">
+            <h2 style="margin-bottom: 2rem;">Available Books</h2>
+            <div class="book-grid" id="book-grid">
+                <!-- Books will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Load books on page load
+        document.addEventListener('DOMContentLoaded', loadBooks);
+
+        async function loadBooks() {
+            try {
+                const res = await fetchAPI('/books');
+                if (res.status === 'success') {
+                    displayBooks(res.data);
+                }
+            } catch (e) {
+                console.error("Failed to load books");
+            }
+        }
+
+        async function searchBooks() {
+            const query = document.getElementById('searchInput').value;
+            try {
+                const res = await fetchAPI(`/books/search?q=${encodeURIComponent(query)}`);
+                if (res.status === 'success') {
+                    displayBooks(res.data);
+                }
+            } catch (e) {
+                console.error("Search failed");
+            }
+        }
+
+        function displayBooks(books) {
+            const grid = document.getElementById('book-grid');
+            grid.innerHTML = '';
+
+            if (books.length === 0) {
+                grid.innerHTML = '<p class="text-muted">No books found.</p>';
+                return;
+            }
+
+            const currentUser = JSON.parse(localStorage.getItem('user'));
+
+            books.forEach(book => {
+                const isSeller = currentUser && currentUser.id === book.sellerId;
+                
+                // Only show contact info if logged in (basic privacy)
+                let contactInfo = '';
+                if (currentUser) {
+                    contactInfo = `
+                        <p><strong>Seller:</strong> ${book.sellerUsername}</p>
+                        <p><strong>Email:</strong> <a href="mailto:${book.sellerEmail}" style="color:var(--primary-color)">${book.sellerEmail}</a></p>
+                        ${book.sellerPhone ? `<p><strong>Phone:</strong> ${book.sellerPhone}</p>` : ''}
+                    `;
+                } else {
+                    contactInfo = `<p><a href="login.html" style="color:var(--primary-color)">Log in to view contact info</a></p>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'book-card glass';
+                card.innerHTML = `
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-author">by ${book.author}</div>
+                    <div class="book-condition">${book.conditionDesc}</div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem">${book.description}</p>
+                    <div class="book-price">$${book.price.toFixed(2)}</div>
+                    <div class="seller-info">
+                        ${contactInfo}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>

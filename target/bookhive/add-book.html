@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell a Book - BookHive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav class="glass">
+        <a href="index.html" class="nav-brand">BookHive</a>
+        <div class="nav-links" id="nav-links"></div>
+    </nav>
+
+    <main>
+        <div class="form-container glass" style="max-width: 600px;">
+            <h2>List a Book for Sale</h2>
+            <div id="msg" class="error-msg"></div>
+
+            <form id="addBookForm">
+                <div class="form-group">
+                    <label for="title">Book Title</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="author">Author</label>
+                    <input type="text" id="author" required>
+                </div>
+                <div class="form-group">
+                    <label for="conditionDesc">Condition</label>
+                    <select id="conditionDesc" required>
+                        <option value="Like New">Like New</option>
+                        <option value="Good">Good</option>
+                        <option value="Acceptable">Acceptable</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="price">Price ($)</label>
+                    <input type="number" id="price" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <textarea id="description" placeholder="Any highlights, markings, etc."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">List Book</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Ensure user is logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                window.location.href = 'login.html';
+            }
+        });
+
+        document.getElementById('addBookForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const author = document.getElementById('author').value;
+            const conditionDesc = document.getElementById('conditionDesc').value;
+            const price = parseFloat(document.getElementById('price').value);
+            const description = document.getElementById('description').value;
+            const msgDiv = document.getElementById('msg');
+
+            try {
+                const response = await fetch(`${API_BASE}/books/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, author, conditionDesc, price, description })
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    msgDiv.className = 'success-msg';
+                    msgDiv.textContent = "Book listed successfully! Redirecting...";
+                    setTimeout(() => window.location.href = 'index.html', 2000);
+                } else {
+                    msgDiv.className = 'error-msg';
+                    msgDiv.textContent = data.message;
+                }
+            } catch (error) {
+                msgDiv.className = 'error-msg';
+                msgDiv.textContent = "An error occurred. Please make sure you are logged in.";
+            }
+        });
+    </script>
+</body>
+
+</html>
